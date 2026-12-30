@@ -52,5 +52,5 @@ Multi-device link to its
 
 The page reads `https://ataristdb.sidecartridge.com/v2/console/`: binary files with a catalogue, one
 index per letter, the newest homebrew, and the pictures, texts and disks of each game. `store.js`
-checks each file's size and checksum. It reads version 5 of that layout, and says that the page
+checks them against the sizes and checksums that the storage lists. It reads version 5 of that layout, and says that the page
 needs an update when it finds another.

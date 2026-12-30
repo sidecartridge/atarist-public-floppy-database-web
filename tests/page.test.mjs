@@ -65,7 +65,8 @@ const openGame = async game => {
 const count = selector => page.eval(`[...document.querySelectorAll(${JSON.stringify(selector)})].filter(e => e.offsetParent).length`);
 const text = selector => page.eval(`[...document.querySelectorAll(${JSON.stringify(selector)})].filter(e => e.offsetParent).map(e => e.innerText).join('|')`);
 const width = (w, h) => page.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: w < 600 });
-const files = () => existsSync(saved) ? readdirSync(saved).filter(f => !f.endsWith('.crdownload')).sort() : [];
+// Chrome may save a file of its own there
+const files = () => existsSync(saved) ? readdirSync(saved).filter(f => f.endsWith('.st')).sort() : [];
 const waitFor = async (check, what) => {
   for (const end = Date.now() + 15000; !check(); await new Promise(done => setTimeout(done, 50))) if (Date.now() > end) throw new Error(`never: ${what}`);
 };
@@ -165,6 +166,32 @@ test('results in sight appear without moving the page, so a click lands where it
   await page.until(`location.hash === '#B'`, 3000);
 });
 
+test('typing does not move the page before its results, and Back returns to the place', async () => {
+  const [crew] = Store.crews(games);
+  await open('#crew=' + encodeURIComponent(crew.name));
+  await page.eval(`scrollTo(0, 700)`);
+  const y = await page.eval('scrollY');
+  assert.ok(y > 400);
+  await page.eval(`document.querySelector('.games-search input').focus({ preventScroll: true })`);
+  for (const key of 'zep') await page.send('Input.insertText', { text: key });
+  assert.equal(await page.eval('new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done(scrollY))))'), y);
+  await page.until(`location.hash.startsWith('#find=zep')`);
+  await page.eval('history.back()');
+  await page.until(`location.hash.startsWith('#crew=') && Math.abs(scrollY - ${y}) < 1`, 3000);
+});
+
+test('a letter chosen again opens at its start', async () => {
+  await width(375, 740);
+  try {
+    await open('#M');
+    await page.eval(`document.querySelectorAll('.game-card')[4].scrollIntoView()`);
+    await page.eval(`document.querySelector('.games-letter[href="#S"]').click()`);
+    await page.until(`document.querySelector('.games-heading h2').innerText === 'S'`);
+    await page.click('.games-letter[href="#M"]');
+    await page.until(`(() => { const h = document.querySelector('.games-heading h2'), y = h.getBoundingClientRect().top; return h.innerText === 'M' && y > 0 && y < innerHeight; })()`, 3000);
+  } finally { await width(1280, 900); }
+});
+
 test('leaving a game by its letter does not send the focus to its card', async () => {
   const game = games.find(g => g.letter === 'S');
   await openGame(game);
@@ -214,8 +241,8 @@ test('a text, a picture or the disks that cannot be read', async () => {
   change = (path, bytes) => /\.(TXT|PIC|SET)$/.test(path) ? null : bytes;
   await open('#game=' + Store.hex(game.id));
   await page.until(`document.querySelector('.game').innerText.includes('can’t be loaded')`);
-  await page.until(`document.querySelector('.game-disks').innerText.includes('doesn’t answer')`);
-  assert.match(await text('.game-screens'), /Title screen/);
+  await page.until(`document.querySelector('.game-disks').innerText.includes('list of disks can’t be loaded')`);
+  await page.until(`document.querySelector('.game-screens').innerText.includes('Title screen: it can’t be loaded')`);
   change = usual;
   await page.click('.game-disks [role=alert] button');
   await page.until(`document.querySelectorAll('.game-disk').length === ${game.disks}`);
@@ -275,7 +302,7 @@ test('an old copy of a disk in the browser is asked for again', async () => {
 test('a damaged or missing disk is not saved, and can be tried again', async () => {
   const game = games.find(g => g.disks === 1), [disk] = disksOf(game);
   const damaged = bytes => { const b = Buffer.from(bytes); b[1000] ^= 1; return b; };
-  for (const [how, says] of [[damaged, /arrived damaged/], [b => b.subarray(0, 5000), /arrived damaged/], [() => null, /can’t be reached/], [() => 'down', /can’t be reached/]]) {
+  for (const [how, says] of [[damaged, /arrived damaged/], [b => b.subarray(0, 5000), /arrived damaged/], [() => null, /can’t give this disk now/], [() => 'down', /can’t be reached/]]) {
     change = (path, bytes) => path.endsWith(disk.path) ? how(bytes) : bytes;
     await openGame(game);
     await page.click('.game-disk button');

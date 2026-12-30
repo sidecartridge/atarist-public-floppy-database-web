@@ -1713,9 +1713,20 @@ th.sorted {
   background: #fffbeb;
 }
 
-/* Where the search stays on top, the keyboard's focus must not go under it */
+/* A button that keeps the keyboard's focus while its disk downloads */
+.pure-button[aria-disabled=true] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Where the search stays on top, what gets the keyboard's focus must not be
+   under it. Not scroll-padding on html: it moves the page at each key typed in
+   the search */
 @media (min-width: 601px) and (min-height: 601px) {
-  html {
-    scroll-padding-top: 17rem;
+  .games-grid a,
+  .games-more,
+  .game a,
+  .game button {
+    scroll-margin-top: 17rem;
   }
 }

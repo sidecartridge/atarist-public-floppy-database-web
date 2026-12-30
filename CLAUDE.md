@@ -32,8 +32,9 @@ frame, so anything that measures or scrolls after a change must wait for it.
 **Different from `md-browser`.** The microSD folder picker, the download job on
 the device, "Return to Booster" and the `.cgi`/SSI calls are gone. `download()`
 fetches each disk, checks its size and CRC-32 and saves it as `.st` (the device
-uses `.st.rw`). A new view starts at the search, not at the top, because of this
-site's introduction.
+uses `.st.rw`). Because of this site's introduction, a view opened by a link or a
+search moves the page to the search block, unless its results are already in
+sight; Back and Forward restore the place.
 
 **Tests.** `node --test` runs `tests/store.test.mjs` (the reader) and
 `tests/page.test.mjs` (the page in headless Chrome, `tests/browser.mjs`) against

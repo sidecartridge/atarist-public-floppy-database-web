@@ -95,7 +95,7 @@
         canvas.height = height;
         canvas.getContext('2d').putImageData(new ImageData(rgba, width, height), 0, 0);
       } catch (_) {
-        // The plain card stays
+        canvas.dispatchEvent(new Event('unread'));  // The plain card stays
       }
     }
 
@@ -108,11 +108,11 @@
         let bytes;
         try {
           const answer = await fetch(STORE + path, { cache, signal: AbortSignal.timeout(300000) });
-          if (!answer.ok) throw new Error(answer.status);
-          bytes = new Uint8Array(await answer.arrayBuffer());
+          bytes = answer.ok && new Uint8Array(await answer.arrayBuffer());
         } catch (_) {
           throw new Error('The disk can’t be reached. Check your connection and try again.');
         }
+        if (!bytes) throw new Error('The storage can’t give this disk now. Try again in a few minutes.');
         if (bytes.length === size && Store.crc32(bytes) === crc) return bytes;
       }
       throw new Error('The disk arrived damaged, so it was not saved. Try again in a few minutes.');
@@ -153,6 +153,11 @@
         async init() {
           history.scrollRestoration = 'manual';
           window.addEventListener('hashchange', () => this.route());
+          // A link opens its view at the start; only Back and Forward, where it was left
+          document.addEventListener('click', event => {
+            const link = event.target.closest('a[href^="#"]');
+            if (link) delete left[link.hash.slice(1)];
+          });
           await this.loadGames();
         },
         async loadGames() {
@@ -270,6 +275,7 @@
             .filter(Boolean).join('&');
           // One step of Back leaves the search, not one per key
           history[this.view === 'find' ? 'replaceState' : 'pushState'](null, '', '#' + hash);
+          delete left[location.hash.slice(1)];
           this.route();
         },
         letterName(letter) { return letter === '0' ? '0–9' : letter; },
@@ -608,7 +614,8 @@
               <span class="game-picture">
                 <span x-text="screen.name" aria-hidden="true"></span>
                 <canvas width="0" height="0" role="img" :aria-label="screen.name"
-                  x-init="picture($el, screen.path, screen.crc)"></canvas>
+                  x-init="picture($el, screen.path, screen.crc)"
+                  @unread="$el.ariaLabel = $el.previousElementSibling.textContent = `${screen.name}: it can’t be loaded`"></canvas>
               </span>
             </template>
           </div>
@@ -629,7 +636,7 @@
           <section class="game-disks">
             <h3 x-text="game.disks > 1 ? `${game.disks} disks` : 'Disk'"></h3>
             <div x-show="disksFailed" role="alert">
-              <p x-text="disksFailed === 'network' ? 'The storage doesn’t answer, so the disks can’t be shown.'
+              <p x-text="disksFailed === 'network' ? 'The list of disks can’t be loaded. Check your connection, or try again in a few minutes.'
                 : 'The disks can’t be read. The list of games may have changed since this page was opened.'"></p>
               <button type="button" class="pure-button" @click="disksFailed === 'network' ? openGame(game) : location.reload()"
                 x-text="disksFailed === 'network' ? 'Try again' : 'Load it again'"></button>
@@ -642,7 +649,7 @@
                     <span class="games-note" x-show="disks.length > 1 && disk.number === game.diskNumber">the game is on this disk</span>
                     <span class="game-disk-size" x-text="`${Math.round(disk.size / 1024)} KB`"></span>
                     <button type="button" class="pure-button" :class="{'pure-button-primary': disks.length === 1}"
-                      :disabled="busy(disk)" :aria-label="'Download ' + disk.name" @click="download([disk])">Download</button>
+                      :aria-disabled="busy(disk)" :aria-label="'Download ' + disk.name" @click="download([disk])">Download</button>
                   </div>
                   <p class="game-disk-state" :class="'is-' + disk.state" x-show="disk.state" x-text="diskState(disk)"
                     role="status"></p>
@@ -651,7 +658,7 @@
             </ul>
             <div class="game-download" x-show="disks.length > 1">
               <p class="games-note">Your browser may ask you to allow several downloads.</p>
-              <button type="button" class="pure-button pure-button-primary" :disabled="disks.some(d => busy(d))"
+              <button type="button" class="pure-button pure-button-primary" :aria-disabled="disks.some(d => busy(d))"
                 @click="download(rest())"
                 x-text="rest().length < disks.length ? 'Download the rest' : `Download the ${disks.length} disks`"></button>
             </div>
