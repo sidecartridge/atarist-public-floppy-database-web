@@ -15,6 +15,9 @@ from CDNs. Run locally with `python3 -m http.server` and open the root.
 **Files.**
 - `store.js`: reads the public storage. An unchanged copy of `md-browser`'s:
   don't edit it, copy the new version over it.
+- `contribute.js`: the window that "Contribute" opens. Also `md-browser`'s,
+  unchanged. The email address is joined at run time, against spam robots: never
+  write it whole in a file.
 - `styles.css`: `md-browser`'s, unused file-manager rules included. The rules of
   this site alone are at the end, under "Only on the public site".
 - `index.html`: the page. All its logic is one Alpine component, `appManager()`,

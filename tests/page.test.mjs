@@ -370,6 +370,36 @@ test('on a phone nothing is wider than the screen', async () => {
   } finally { await width(1280, 900); }
 });
 
+test('Contribute: the form or an email, without leaving the list', async () => {
+  await open('#A');
+  await page.eval(`[...document.querySelectorAll('.app-nav-link')].find(a => a.innerText === 'Contribute').click()`);
+  await page.until(`document.querySelector('#contribute').open`);
+  assert.match(await page.eval(`document.querySelector('#contribute [data-form]').href`), /^https:\/\/github\.com\/sidecartridge\/atarist-public-floppy-db\/issues\/new/);
+  await page.click('#contribute [data-email]');
+  await page.until(`document.querySelector('#contribute [data-step=email]').offsetParent`);
+  const address = await page.eval(`document.querySelector('#contribute input').value`);
+  assert.match(address, /^\S+@\S+$/);
+  assert.ok(await page.eval(`document.querySelector('#contribute [href^=mailto]').href.startsWith('mailto:${address}?')`));
+  await page.click('#contribute [data-close]');
+  assert.equal(await page.eval(`document.querySelector('#contribute').open`), false);
+  assert.equal(await page.eval('location.hash'), '#A');
+  // Spam robots read the files: the address is whole in none
+  for (const name of ['index.html', 'contribute.js']) assert.ok(!readFileSync(join(ROOT, name), 'utf8').includes(address), name);
+});
+
+test('one title and one description, for search engines and social networks', async () => {
+  await open();
+  const { titles, texts } = await page.eval(`(() => {
+    const meta = n => document.querySelector('meta[name="' + n + '"], meta[property="' + n + '"]').content;
+    const graph = JSON.parse(document.querySelector('script[type="application/ld+json"]').text)['@graph'];
+    const web = graph.find(g => g['@type'] === 'WebSite'), here = graph.find(g => g['@type'] === 'CollectionPage');
+    return { titles: [document.title, meta('og:title'), meta('twitter:title'), here.name],
+      texts: [meta('description'), meta('og:description'), meta('twitter:description'), web.description, here.description] };
+  })()`);
+  assert.deepEqual([new Set(titles).size, new Set(texts).size], [1, 1]);
+  assert.ok(titles[0].length <= 60 && texts[0].length <= 160, `${titles[0].length} ${texts[0].length}`);
+});
+
 test('the cookie banner asks, and its settings open without leaving the list', async () => {
   // The banner hides from automated browsers
   await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `Object.defineProperty(navigator, 'webdriver', { get: () => false })` });

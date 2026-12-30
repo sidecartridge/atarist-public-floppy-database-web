@@ -6,17 +6,17 @@
   <!-- Important for mobile: ensures responsive scaling -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/png" href="favicon.png">
-  <title>Atari ST Public Floppy Database — Download .ST Disk Images</title>
+  <title>Atari ST Public Floppy Database: Games and Homebrew</title>
   <meta name="description"
-    content="Download Atari ST disk images and homebrew from the public floppy database — for the SidecarTridge Multi-device, Gotek-style emulators, or real floppies." />
+    content="More than 2,700 Atari ST games and homebrew, with pictures. Download the .ST disk images for a SidecarTridge Multi-device, a Gotek or real floppies." />
   <link rel="canonical" href="https://ataristpublicfloppydb.sidecartridge.com/" />
 
   <!-- Open Graph -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="SidecarTridge" />
-  <meta property="og:title" content="Atari ST Public Floppy Database — Download .ST Disk Images" />
+  <meta property="og:title" content="Atari ST Public Floppy Database: Games and Homebrew" />
   <meta property="og:description"
-    content="Download Atari ST disk images and homebrew from the public floppy database — for the SidecarTridge Multi-device, Gotek-style emulators, or real floppies." />
+    content="More than 2,700 Atari ST games and homebrew, with pictures. Download the .ST disk images for a SidecarTridge Multi-device, a Gotek or real floppies." />
   <meta property="og:url" content="https://ataristpublicfloppydb.sidecartridge.com/" />
   <meta property="og:image" content="https://sidecartridge.com/assets/images/logo/logo.png" />
   <meta property="og:image:width" content="640" />
@@ -25,9 +25,9 @@
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Atari ST Public Floppy Database — Download .ST Disk Images" />
+  <meta name="twitter:title" content="Atari ST Public Floppy Database: Games and Homebrew" />
   <meta name="twitter:description"
-    content="Download Atari ST disk images and homebrew from the public floppy database — for the SidecarTridge Multi-device, Gotek-style emulators, or real floppies." />
+    content="More than 2,700 Atari ST games and homebrew, with pictures. Download the .ST disk images for a SidecarTridge Multi-device, a Gotek or real floppies." />
   <meta name="twitter:image" content="https://sidecartridge.com/assets/images/logo/logo.png" />
 
   <!-- Structured data -->
@@ -40,7 +40,7 @@
         "@id": "https://ataristpublicfloppydb.sidecartridge.com/#website",
         "url": "https://ataristpublicfloppydb.sidecartridge.com/",
         "name": "Atari ST Public Floppy Database",
-        "description": "Download Atari ST disk images and homebrew from the public floppy database — for the SidecarTridge Multi-device, Gotek-style emulators, or real floppies.",
+        "description": "More than 2,700 Atari ST games and homebrew, with pictures. Download the .ST disk images for a SidecarTridge Multi-device, a Gotek or real floppies.",
         "inLanguage": "en",
         "publisher": { "@id": "https://sidecartridge.com/#organization" }
       },
@@ -55,8 +55,8 @@
         "@type": "CollectionPage",
         "@id": "https://ataristpublicfloppydb.sidecartridge.com/#webpage",
         "url": "https://ataristpublicfloppydb.sidecartridge.com/",
-        "name": "Atari ST Public Floppy Database — Download .ST Disk Images",
-        "description": "Download Atari ST disk images and homebrew from the public floppy database — for the SidecarTridge Multi-device, Gotek-style emulators, or real floppies.",
+        "name": "Atari ST Public Floppy Database: Games and Homebrew",
+        "description": "More than 2,700 Atari ST games and homebrew, with pictures. Download the .ST disk images for a SidecarTridge Multi-device, a Gotek or real floppies.",
         "isPartOf": { "@id": "https://ataristpublicfloppydb.sidecartridge.com/#website" },
         "inLanguage": "en"
       }
@@ -77,6 +77,7 @@
 
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
   <script src="store.js?v=2.0"></script>
+  <script src="contribute.js?v=2.0"></script>
 
   <script>
     const STORE = 'https://ataristdb.sidecartridge.com/v2';
@@ -541,8 +542,7 @@
   <nav id="primaryNav" class="app-nav" :class="{'is-open': navMenuOpen}">
     <div class="app-nav-inner">
       <a href="#" class="app-nav-link is-active" aria-current="page">Floppy DB</a>
-      <a href="https://docs.sidecartridge.com/sidecartridge-multidevice/publicfloppydb/#how-to-contribute"
-        target="_blank" class="app-nav-link" @click="navMenuOpen = false">Contribute</a>
+      <a href="#" class="app-nav-link" @click.prevent="navMenuOpen = false; openContribute()">Contribute</a>
       <a href="https://docs.sidecartridge.com/sidecartridge-multidevice/microfirmwares/browser/" target="_blank"
         class="app-nav-link" @click="navMenuOpen = false">Help</a>
     </div>
@@ -553,11 +553,16 @@
     <section class="browser-hero">
       <div class="browser-hero-copy">
         <span class="browser-kicker">Public Floppy Database</span>
-        <h2>Explore new Atari ST homebrew alongside the timeless classics.</h2>
+        <h2>Atari ST games and new homebrew, ready to download</h2>
         <p>
-          Download Atari ST disk images for any setup — a <a
+          Find a game by letter, by crew or by words, and download its disks as .ST images for a <a
             href="https://sidecartridge.com/products/sidecartridge-multidevice-atari-st/" target="_blank"
-            rel="noopener">SidecarTridge Multi-device</a>, a Gotek-style floppy emulator, or real floppies.
+            rel="noopener">SidecarTridge Multi-device</a>, a Gotek-style floppy emulator or real floppies. If a game had
+          to be patched to run on the Multi-device, you get the patched disk.
+        </p>
+        <p>
+          To read about each menu disk and what was fixed, see <a href="https://menudisks.sidecartridge.com/"
+            target="_blank" rel="noopener">Menu Disks on the Multi-device</a>.
         </p>
       </div>
     </section>
