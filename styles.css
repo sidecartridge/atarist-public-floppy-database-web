@@ -1716,6 +1716,6 @@ th.sorted {
 /* Where the search stays on top, the keyboard's focus must not go under it */
 @media (min-width: 601px) and (min-height: 601px) {
   html {
-    scroll-padding-top: 14rem;
+    scroll-padding-top: 17rem;
   }
 }

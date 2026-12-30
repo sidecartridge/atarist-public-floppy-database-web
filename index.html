@@ -191,10 +191,17 @@
             const card = `.games-grid a[href="#${at}"]`, kept = hash.startsWith('game=') ? undefined : left[address];
             // Alpine's x-show shows things in the next frame: measure after it
             this.$nextTick(() => requestAnimationFrame(() => {
-              // A view not seen before starts at the search, or its results
-              // would be under a phone's screen
-              scrollTo(0, kept ?? (address ? this.$refs.games.getBoundingClientRect().top + scrollY : 0));
-              if (!hash.startsWith('game=') && card.includes('#game=')) document.querySelector(card)?.focus({ preventScroll: true });
+              if (kept !== undefined) {
+                scrollTo(0, kept);
+                if (card.includes('#game=')) document.querySelector(card)?.focus({ preventScroll: true });
+                return;
+              }
+              // A view not seen before starts at the search, or its results would
+              // be under a phone's screen. If they are in sight nothing moves: a
+              // click just after a key would land on something else
+              const top = document.querySelector('.games-heading').getBoundingClientRect().top;
+              const inSight = this.view !== 'game' && top >= document.querySelector('.games-search').getBoundingClientRect().bottom && top < innerHeight * 0.75;
+              if (!address || !inSight) scrollTo(0, address ? this.$refs.games.getBoundingClientRect().top + scrollY : 0);
             }));
             at = address;
           }

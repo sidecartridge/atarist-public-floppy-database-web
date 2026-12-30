@@ -153,6 +153,27 @@ test('a key typed just before another view is opened does not undo it', async ()
   assert.equal(await page.eval('location.hash'), '#A');
 });
 
+test('results in sight appear without moving the page, so a click lands where it was aimed', async () => {
+  await open();
+  await page.eval(`document.querySelector('.games-search input').focus({ preventScroll: true })`);
+  const at = await page.eval(`(() => { const r = document.querySelector('.games-letter[href="#B"]').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
+  await page.send('Input.insertText', { text: 'amber' });
+  await page.until(`location.hash === '#find=amber'`);
+  await page.eval('new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))');
+  assert.equal(await page.eval('scrollY'), 0);
+  for (const type of ['mousePressed', 'mouseReleased']) await page.send('Input.dispatchMouseEvent', { type, ...at, button: 'left', clickCount: 1 });
+  await page.until(`location.hash === '#B'`, 3000);
+});
+
+test('leaving a game by its letter does not send the focus to its card', async () => {
+  const game = games.find(g => g.letter === 'S');
+  await openGame(game);
+  await page.click('.games-letter[href="#S"]');
+  await page.until(`document.querySelector('.games-heading h2').innerText === 'S'`);
+  await page.eval('new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))');
+  assert.equal(await page.eval(`document.activeElement.classList.contains('game-card')`), false);
+});
+
 test('a game that is not in the list says so', async () => {
   await open('#game=DEADBEEF');
   assert.match(await text('.games-missing'), /not in the list/);
