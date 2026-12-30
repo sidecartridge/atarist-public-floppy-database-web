@@ -4,16 +4,17 @@ Browsable website of the images downloadable with the SidecarTridge Multi-device
 
 **Live:** https://ataristpublicfloppydb.sidecartridge.com/
 
-A single static page that reproduces the "Public Floppy Database" browser from the device's
-on-board UI (`browser_home.shtml` in `md-browser`), hosted publicly so anyone can explore the
-catalog without a device attached. It reads the public catalog
-(`https://ataristdb.sidecartridge.com/db/*.csv`) and links each entry straight to its
-downloadable `.ST` image.
+A static page that shows the public collection of Atari ST games and homebrew to anyone, with no
+device attached. Visitors find a game by letter, by crew or by words, see its pictures and how it
+runs on an ST and an STE, and download its disks as `.st` images. It is the Floppy DB page of
+[md-browser](https://github.com/sidecartridge/md-browser) v3.0.0 without the parts that need the
+device.
 
 ## Stack
 
-Plain static page — no build step. Alpine.js, Pure.css, and Font Awesome load from CDNs;
-`index.html`, `styles.css`, and `favicon.png` are the only local files.
+Plain static page, no build step. Alpine.js, Pure.css and Font Awesome load from CDNs. The local
+files are `index.html`, `styles.css`, `favicon.png` and `store.js`, which reads the public storage
+and is an unchanged copy of md-browser's.
 
 ## Run locally
 
@@ -21,6 +22,16 @@ Plain static page — no build step. Alpine.js, Pure.css, and Font Awesome load 
 python3 -m http.server 8000
 # then open http://localhost:8000/
 ```
+
+## Tests
+
+```bash
+node --test
+```
+
+They need Node 22 or later, Python 3, Google Chrome (or its path in `CHROME`) and an internet
+connection for the CDNs. The page runs in headless Chrome against a small made-up storage, so no
+real disk is downloaded.
 
 ## Deploy
 
@@ -37,12 +48,9 @@ data (`WebSite` / `Organization` / `CollectionPage`). Mentions of the SidecarTri
 Multi-device link to its
 [product page](https://sidecartridge.com/products/sidecartridge-multidevice-atari-st/).
 
-## Notes
+## Data
 
-The catalog host `ataristdb.sidecartridge.com` serves `db/*.csv` over HTTPS — required because
-GitHub Pages is HTTPS-only and browsers block http subresource fetches as mixed content.
-
-## Backlog
-
-Development is tracked in `docs/epics/` (a local-only, git-ignored backlog; run
-`./docs/epics/cockpit.sh` to regenerate `docs/epics/STATUS.md`).
+The page reads `https://ataristdb.sidecartridge.com/v2/console/`: binary files with a catalogue, one
+index per letter, the newest homebrew, and the pictures, texts and disks of each game. `store.js`
+checks them against the sizes and checksums that the storage lists. It reads version 5 of that layout, and says that the page
+needs an update when it finds another.

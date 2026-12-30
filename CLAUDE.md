@@ -4,27 +4,42 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Browsable website of the floppy images downloadable with the SidecarTridge
-Multi-device (see `README.md`). It is a public, static reproduction of the
-device's on-board "Public Floppy Database" page (`browser_home.shtml` in the
-sibling `md-browser` firmware repo), adapted to run for any visitor with no
-device attached.
+Browsable website of the public Atari ST collection (see `README.md`). It is
+the Floppy DB page of the sibling `md-browser` firmware repo
+(`rp/src/fs/browser_home.shtml`, tag v3.0.0), adapted to run for any visitor
+with no device attached.
 
-**Stack — plain static, no build.** The only local files are `index.html`,
-`styles.css`, and `favicon.png`. `styles.css` started as a verbatim copy of
-`md-browser`'s (so it carries some unused file-manager rules); site-only rules
-(e.g. the Search/Browse mode toggle) are appended at the end. The page is driven
-by Alpine.js and styled with Pure.css + Font Awesome, all loaded from CDNs. Run
-locally with `python3 -m http.server` and open the root. There is no lint or test
-tooling; verify changes in the browser.
+**Stack: plain static, no build.** Alpine.js, Pure.css and Font Awesome load
+from CDNs. Run locally with `python3 -m http.server` and open the root.
 
-**Code layout.** All logic is one Alpine component, `appManager()`, in an inline
-`<script>` in `index.html`'s `<head>`, bound via `x-data` on `<body>`. Everything
-is derived from `parsedEntries` through methods (no cached state), and the markup
-has two views switched by `mode`: `'search'` (Recent + Archive sections filtered by
-the search box and taxonomy chips) and `'browse'` (letter chips with pages of
-`BROWSE_PAGE_SIZE`). The `<head>` also has the SEO metadata (title, description,
-OG/Twitter tags, JSON-LD). If you change the copy, keep those consistent with it.
+**Files.**
+- `store.js`: reads the public storage. An unchanged copy of `md-browser`'s:
+  don't edit it, copy the new version over it.
+- `styles.css`: `md-browser`'s, unused file-manager rules included. The rules of
+  this site alone are at the end, under "Only on the public site".
+- `index.html`: the page. All its logic is one Alpine component, `appManager()`,
+  in an inline `<script>` in the `<head>`, bound via `x-data` on `<body>`. Alpine
+  calls its `init()` by itself: an `x-init` would load everything twice.
+- The `<head>` also has the SEO metadata (title, description, OG/Twitter tags,
+  JSON-LD). If you change the copy, keep those consistent with it.
+
+**How the page works.** The address says what is shown (`#new`, `#A`, `#0`,
+`#find=`, `#crew=`, `#game=<id>`; a crew combines with a letter or a search) and
+`route()` turns it into the component's state. The thousands of games stay
+outside Alpine's reactive state. Alpine's `x-show` shows things in the next
+frame, so anything that measures or scrolls after a change must wait for it.
+
+**Different from `md-browser`.** The microSD folder picker, the download job on
+the device, "Return to Booster" and the `.cgi`/SSI calls are gone. `download()`
+fetches each disk, checks its size and CRC-32 and saves it as `.st` (the device
+uses `.st.rw`). Because of this site's introduction, a view opened by a link or a
+search moves the page to the search block, unless its results are already in
+sight; Back and Forward restore the place.
+
+**Tests.** `node --test` runs `tests/store.test.mjs` (the reader) and
+`tests/page.test.mjs` (the page in headless Chrome, `tests/browser.mjs`) against
+a made-up storage (`tests/make_content.py`). A test that fails only now and then
+may be right: look for a race in the page before changing the test.
 
 **Cookie banner and analytics.** The block before `</head>` is copied verbatim
 from `../rp-webusb-picoflash/index.html` (same as sidecartridge.com):
@@ -36,34 +51,17 @@ so local tests send no hits. On sidecartridge.com hosts `cookie_domain` is
 banner uses the default light theme (no `c_darkmode` body class). The footer's
 "Cookies" link (`data-cc="c-settings"`) reopens the settings.
 
-**Data.** The catalog is fetched client-side from
-`https://ataristdb.sidecartridge.com/db/*.csv` (`a`–`z`, `0`–`9`, `_`), and each
-entry links to its image at `https://ataristdb.sidecartridge.com/<path>`. Because
-GitHub Pages is HTTPS-only and browsers block http subresource fetches as mixed
-content, that host must serve the CSVs over HTTPS.
-
-CSV rows are `;`-separated with exactly 6 fields. Other rows are skipped. Only
-fields 1, 3, 5 and 6 are used: `name`, `time` (Unix seconds, often empty),
-`label` (the taxonomy chip), and `path`. **A non-empty `time` is what makes an
-entry "new":** the Recent section and the Browse "New" chip show timestamped
-entries newest-first, while the Archive section and the letter chips show only
-untimestamped entries, sorted by name. Rows from `_.csv` are deduplicated against
-what's already loaded. Failed fetches are silently ignored.
+**Data.** Everything comes from `https://ataristdb.sidecartridge.com/v2/console/`
+(the firmware uses the same address over http; here it must be https). Its layout
+has a version number: `store.js` refuses another one, so a new layout needs a new
+`store.js` first. The storage is published by another project, never from here.
+The older `db/*.csv` lists on the same host are not read any more.
 
 **Deploy.** Pushing to `main` deploys to GitHub Pages via
 `.github/workflows/deploy.yml` (no build; uploads the repo root, so every tracked
 file is published). The custom domain is in `CNAME`
 (`ataristpublicfloppydb.sidecartridge.com`). `.nojekyll` disables Jekyll. Pages source must be set to "GitHub
 Actions" in repo settings.
-
-**Faithfulness note.** The page is a faithful port of `browser_home.shtml`'s browse
-experience. Device-only features (microSD folder picker, remote-download progress,
-"Return to Booster", SD-card gating, and the `.cgi`/SSI backend) were removed
-because they only exist on the physical firmware; the per-entry download control
-became a direct link to the image.
-
-**Backlog.** `docs/epics/` mirrors `md-browser`'s epics/stories/tasks tracker and is
-**git-ignored** (local-only). Regenerate its dashboard with `./docs/epics/cockpit.sh`.
 
 ---
 
