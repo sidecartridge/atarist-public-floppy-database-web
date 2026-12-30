@@ -192,6 +192,33 @@ test('a letter chosen again opens at its start', async () => {
   } finally { await width(1280, 900); }
 });
 
+test('on a phone, the crew of a game opens at its start', async () => {
+  await width(375, 740);
+  try {
+    const game = games.find(g => g.number && games.filter(o => o.crew === g.crew).length > 10);
+    await openGame(game);
+    await page.until(`document.querySelector('.game-screens canvas')?.width === 320 || !document.querySelector('.game-screens canvas')`);
+    // A real game's page can be this long, with nothing else on the screen
+    await page.eval(`document.querySelector('.game').style.paddingBottom = '2000px'; scrollTo(0, 1200)`);
+    assert.equal(await page.eval('scrollY'), 1200);
+    await page.eval(`document.querySelector('.game-facts a').click()`);
+    await page.until(`(() => { const h = document.querySelector('.games-heading h2'), y = h.getBoundingClientRect().top; return h.innerText === ${JSON.stringify(game.crew)} && y > 0 && y < innerHeight; })()`, 3000);
+  } finally { await width(1280, 900); }
+});
+
+test('Contribute does not forget the place of the first list', async () => {
+  await open();
+  await page.eval('scrollTo(0, 300)');
+  const y = await page.eval('scrollY');
+  await page.eval(`location.hash = '#A'`);
+  await page.until(`document.querySelector('.games-heading h2').innerText === 'A'`);
+  await page.eval(`[...document.querySelectorAll('.app-nav-link')].find(a => a.innerText === 'Contribute').click()`);
+  await page.eval(`document.querySelector('#contribute [data-close]').click()`);
+  await page.eval('history.back()');
+  await page.until(`!location.hash && Math.abs(scrollY - ${y}) < 1`, 3000);
+  assert.ok(y > 0);
+});
+
 test('leaving a game by its letter does not send the focus to its card', async () => {
   const game = games.find(g => g.letter === 'S');
   await openGame(game);

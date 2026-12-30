@@ -37,7 +37,7 @@ the device, "Return to Booster" and the `.cgi`/SSI calls are gone. `download()`
 fetches each disk, checks its size and CRC-32 and saves it as `.st` (the device
 uses `.st.rw`). Because of this site's introduction, a view opened by a link or a
 search moves the page to the search block, unless its results are already in
-sight; Back and Forward restore the place.
+sight; Back and Forward restore a list's place, and open a game at its start.
 
 **Tests.** `node --test` runs `tests/store.test.mjs` (the reader) and
 `tests/page.test.mjs` (the page in headless Chrome, `tests/browser.mjs`) against

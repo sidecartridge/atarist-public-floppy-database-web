@@ -95,6 +95,7 @@
         canvas.width = width;
         canvas.height = height;
         canvas.getContext('2d').putImageData(new ImageData(rgba, width, height), 0, 0);
+        canvas.dispatchEvent(new Event('drawn'));
       } catch (_) {
         canvas.dispatchEvent(new Event('unread'));  // The plain card stays
       }
@@ -157,7 +158,7 @@
           // A link opens its view at the start; only Back and Forward, where it was left
           document.addEventListener('click', event => {
             const link = event.target.closest('a[href^="#"]');
-            if (link) delete left[link.hash.slice(1)];
+            if (link && !event.defaultPrevented) delete left[link.hash.slice(1)];
           });
           await this.loadGames();
         },
@@ -206,7 +207,7 @@
               // be under a phone's screen. If they are in sight nothing moves: a
               // click just after a key would land on something else
               const top = document.querySelector('.games-heading').getBoundingClientRect().top;
-              const inSight = this.view !== 'game' && top >= document.querySelector('.games-search').getBoundingClientRect().bottom && top < innerHeight * 0.75;
+              const inSight = this.view !== 'game' && top >= 0 && top >= document.querySelector('.games-search').getBoundingClientRect().bottom && top < innerHeight * 0.75;
               if (!address || !inSight) scrollTo(0, address ? this.$refs.games.getBoundingClientRect().top + scrollY : 0);
             }));
             at = address;
@@ -288,7 +289,7 @@
           return this.crew ? `${what} · ${this.crew}` : what;
         },
         note() {
-          if (this.view === 'new') return 'The latest homebrew games, newest first.';
+          if (this.view === 'new') return 'The latest homebrew, newest first.';
           if (this.view === 'find' && this.found > this.shown.length) {
             return `The first ${this.shown.length}. Add a word to narrow the search.`;
           }
@@ -369,11 +370,10 @@
     }
   </script>
 
-<!-- Cookie banner and analytics, as on sidecartridge.com
-     (sidecartridge-website: _includes/framework/cookie-consent.html and
-     google-analytics.html). https://github.com/orestbida/cookieconsent v2.9.2,
-     MIT, inlined verbatim. The privacy and contact links point at the
-     main site instead of placeholders.
+<!-- Cookie banner and analytics, as on sidecartridge.com.
+     https://github.com/orestbida/cookieconsent v2.9.2, MIT, inlined verbatim.
+     The privacy and contact links point at the main site instead of
+     placeholders.
      Shared consent: cookieconsent writes cc_cookie with Domain=<cookie_domain>,
      and its default is location.hostname, so sidecartridge.com's cookie already
      covers every subdomain. This page sets cookie_domain to sidecartridge.com
@@ -620,6 +620,7 @@
                 <span x-text="screen.name" aria-hidden="true"></span>
                 <canvas width="0" height="0" role="img" :aria-label="screen.name"
                   x-init="picture($el, screen.path, screen.crc)"
+                  @drawn="$el.ariaLabel = screen.name"
                   @unread="$el.ariaLabel = $el.previousElementSibling.textContent = `${screen.name}: it can’t be loaded`"></canvas>
               </span>
             </template>
