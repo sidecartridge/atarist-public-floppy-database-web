@@ -1699,3 +1699,23 @@ th.sorted {
   font-size: 1rem;
   line-height: 1.55;
 }
+
+.pure-button:focus-visible {
+  outline: 3px solid #1ea34a;
+  outline-offset: 2px;
+}
+
+.games-missing {
+  margin: 0 0 1.25rem;
+  padding: 0.7rem 0.95rem;
+  border: 1px solid #fcd34d;
+  border-radius: 12px;
+  background: #fffbeb;
+}
+
+/* Where the search stays on top, the keyboard's focus must not go under it */
+@media (min-width: 601px) and (min-height: 601px) {
+  html {
+    scroll-padding-top: 14rem;
+  }
+}

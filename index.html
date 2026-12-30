@@ -111,7 +111,7 @@
           if (!answer.ok) throw new Error(answer.status);
           bytes = new Uint8Array(await answer.arrayBuffer());
         } catch (_) {
-          throw new Error('The storage doesn’t answer. Check your connection and try again.');
+          throw new Error('The disk can’t be reached. Check your connection and try again.');
         }
         if (bytes.length === size && Store.crc32(bytes) === crc) return bytes;
       }
@@ -128,7 +128,7 @@
 
     function appManager() {
       // Outside the page's reactive state: thousands of records nobody edits
-      let all = [], fresh = [], at = '', left = {}, listed = [], long = {};
+      let all = [], fresh = [], at = '', left = {}, listed = [], long = {}, sets = {};
       return {
         letters: Store.LETTERS,
         state: 'loading',
@@ -145,6 +145,7 @@
         found: 0,
         shown: [],
         opened: [],
+        missing: false,
         text: {},
         disks: [],
         disksFailed: '',
@@ -187,11 +188,18 @@
           const known = hash.length === 1 && this.letters.includes(hash) && (this.crew || this.counts[hash]);
           if (address !== at) {
             left[at] = scrollY;
-            const top = hash.startsWith('game=') ? 0 : left[address] || 0;
-            this.$nextTick(() => scrollTo(0, top));
+            const card = `.games-grid a[href="#${at}"]`, kept = hash.startsWith('game=') ? undefined : left[address];
+            // Alpine's x-show shows things in the next frame: measure after it
+            this.$nextTick(() => requestAnimationFrame(() => {
+              // A view not seen before starts at the search, or its results
+              // would be under a phone's screen
+              scrollTo(0, kept ?? (address ? this.$refs.games.getBoundingClientRect().top + scrollY : 0));
+              if (!hash.startsWith('game=') && card.includes('#game=')) document.querySelector(card)?.focus({ preventScroll: true });
+            }));
             at = address;
           }
           const game = hash.startsWith('game=') && all.find(g => Store.hex(g.id) === hash.slice(5));
+          this.missing = hash.startsWith('game=') && !game;
           if (game) {
             this.view = 'game';
             this.query = '';
@@ -249,6 +257,8 @@
           return '#' + ([what, crew && 'crew=' + encodeURIComponent(crew)].filter(Boolean).join('&') || 'new');
         },
         typed() {
+          // The delayed last key, when another view was opened meanwhile
+          if (!this.query.trim() && this.view !== 'find') return;
           const hash = [this.query.trim() && 'find=' + encodeURIComponent(this.query), this.crew && 'crew=' + encodeURIComponent(this.crew)]
             .filter(Boolean).join('&');
           // One step of Back leaves the search, not one per key
@@ -282,19 +292,22 @@
           this.opened = [game];
           this.text = {};
           this.disksFailed = '';
-          this.disks = [];
+          // A set opened before keeps what was downloaded, or still is
+          this.disks = sets[game.set] || [];
           const still = () => this.opened[0]?.id === game.id;
           if (game.txt !== null) {
             Store.read(STORE + Store.textPath(game), b => Store.parseText(b, game.txt))
-              .then(text => { if (still()) this.text = text; }, () => {});
+              .then(text => text, () => ({ description: 'The description of this game can’t be loaded.' }))
+              .then(text => { if (still()) this.text = text; });
           }
+          if (this.disks.length) return;
           try {
             const disks = await Store.read(STORE + Store.setPath(game),
               b => Store.parseSet(b, game.set, game.disks, game.setCrc));
             // Leaving a game and coming back asks twice: the first answer counts
             if (!still()) return;
             this.disksFailed = '';
-            if (!this.disks.length) this.disks = disks.map(d => ({ ...d, name: Store.cardName(d.label).replace(/\.rw$/, ''), state: '', error: '' }));
+            if (!this.disks.length) this.disks = sets[game.set] = disks.map(d => ({ ...d, name: Store.cardName(d.label).replace(/\.rw$/, ''), state: '', error: '' }));
           } catch (error) {
             if (still() && !this.disks.length) this.disksFailed = error.kind || 'damaged';
           }
@@ -311,12 +324,19 @@
             .filter(([, value]) => value).map(([name, value]) => ({ name, value }));
         },
         diskState(disk) {
-          return { loading: 'Downloading…', done: 'Downloaded', failed: disk.error }[disk.state] || '';
+          return { waiting: 'Waiting', loading: 'Downloading…', done: 'Downloaded', failed: disk.error }[disk.state] || '';
+        },
+        busy(disk) { return ['waiting', 'loading'].includes(disk.state); },
+        // The disks not downloaded yet; all of them again when none is left
+        rest() {
+          const rest = this.disks.filter(d => d.state !== 'done');
+          return rest.length ? rest : this.disks;
         },
         // One disk after another
         async download(disks) {
+          disks = disks.filter(d => !this.busy(d));
+          for (const disk of disks) disk.state = 'waiting';
           for (const disk of disks) {
-            if (disk.state === 'loading') continue;
             disk.state = 'loading';
             try {
               saveFile(disk.name, await fetchDisk(disk));
@@ -546,7 +566,7 @@
       <button type="button" class="pure-button pure-button-primary"
         @click="errorKind === 'layout' ? location.reload() : loadGames()">Try again</button>
     </div>
-    <div x-show="state === 'ready'" x-cloak>
+    <div x-show="state === 'ready'" x-cloak x-ref="games">
       <section class="games-search">
         <label class="browser-search-field">
           <i class="fas fa-search"></i>
@@ -579,6 +599,7 @@
           <div class="game-screens" x-show="screens(game).length">
             <template x-for="screen in screens(game)" :key="screen.path">
               <span class="game-picture">
+                <span x-text="screen.name" aria-hidden="true"></span>
                 <canvas width="0" height="0" role="img" :aria-label="screen.name"
                   x-init="picture($el, screen.path, screen.crc)"></canvas>
               </span>
@@ -602,7 +623,7 @@
             <h3 x-text="game.disks > 1 ? `${game.disks} disks` : 'Disk'"></h3>
             <div x-show="disksFailed" role="alert">
               <p x-text="disksFailed === 'network' ? 'The storage doesn’t answer, so the disks can’t be shown.'
-                : 'The list of games has changed since this page was opened.'"></p>
+                : 'The disks can’t be read. The list of games may have changed since this page was opened.'"></p>
               <button type="button" class="pure-button" @click="disksFailed === 'network' ? openGame(game) : location.reload()"
                 x-text="disksFailed === 'network' ? 'Try again' : 'Load it again'"></button>
             </div>
@@ -614,7 +635,7 @@
                     <span class="games-note" x-show="disks.length > 1 && disk.number === game.diskNumber">the game is on this disk</span>
                     <span class="game-disk-size" x-text="`${Math.round(disk.size / 1024)} KB`"></span>
                     <button type="button" class="pure-button" :class="{'pure-button-primary': disks.length === 1}"
-                      :disabled="disk.state === 'loading'" :aria-label="'Download ' + disk.name" @click="download([disk])">Download</button>
+                      :disabled="busy(disk)" :aria-label="'Download ' + disk.name" @click="download([disk])">Download</button>
                   </div>
                   <p class="game-disk-state" :class="'is-' + disk.state" x-show="disk.state" x-text="diskState(disk)"
                     role="status"></p>
@@ -622,12 +643,15 @@
               </template>
             </ul>
             <div class="game-download" x-show="disks.length > 1">
-              <button type="button" class="pure-button pure-button-primary" :disabled="disks.some(d => d.state === 'loading')"
-                @click="download(disks)" x-text="`Download the ${disks.length} disks`"></button>
+              <p class="games-note">Your browser may ask you to allow several downloads.</p>
+              <button type="button" class="pure-button pure-button-primary" :disabled="disks.some(d => busy(d))"
+                @click="download(rest())"
+                x-text="rest().length < disks.length ? 'Download the rest' : `Download the ${disks.length} disks`"></button>
             </div>
           </section>
         </article>
       </template>
+      <p class="games-missing" role="status" x-show="missing">The game of this address is not in the list.</p>
       <section x-show="view !== 'game' || found">
         <div class="games-heading">
           <h2 x-text="heading()"></h2>

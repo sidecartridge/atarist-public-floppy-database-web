@@ -57,7 +57,7 @@ export async function openPage({ hosts = {}, width = 1280, height = 900 } = {}) 
 
   const asked = new Map();  // the addresses, for what failed
   const closed = new AbortController();  // ends what a server never answers
-  async function answer({ requestId, request }) {
+  async function answer({ requestId, request, resourceType }) {
     const url = new URL(request.url);
     page.requests.push(request.url);
     const key = url.host, port80 = url.port ? url.host : `${url.hostname}:80`;
@@ -66,7 +66,7 @@ export async function openPage({ hosts = {}, width = 1280, height = 900 } = {}) 
       try {
         // With the origin the browser would give: some hosts only allow
         // pages to read an answer when it is there.
-        const origin = request.headers.Origin || await page.eval('location.origin');
+        const origin = request.headers.Origin || (resourceType === 'Document' ? url.origin : await page.eval('location.origin'));
         const got = await fetch(target + url.pathname + url.search, { headers: { Origin: origin }, signal: closed.signal });
         const headers = [...got.headers].filter(([n]) => !/^(content-length|connection|transfer-encoding)$/i.test(n))
           .map(([name, value]) => ({ name, value }));
@@ -128,6 +128,8 @@ export async function openPage({ hosts = {}, width = 1280, height = 900 } = {}) 
     // A real mouse click in the middle of the first visible match, so what
     // covers it, or hides it, fails the test as it would stop a user.
     click: async selector => {
+      // What is moving is not clicked: the page scrolls in the frame after a change
+      await page.eval('new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))');
       const at = await page.until(`(() => { const e = [...document.querySelectorAll(${JSON.stringify(selector)})].find(e => e.offsetParent !== null || e.getClientRects().length);
         if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect();
         const x = r.x + r.width / 2, y = r.y + r.height / 2, top = document.elementFromPoint(x, y);
