@@ -6,17 +6,17 @@
   <!-- Important for mobile: ensures responsive scaling -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/png" href="favicon.png">
-  <title>Atari ST Public Floppy Database — Download .ST Disk Images</title>
+  <title>Atari ST Public Floppy Database: Games and Homebrew</title>
   <meta name="description"
-    content="Download Atari ST disk images and homebrew from the public floppy database — for the SidecarTridge Multi-device, Gotek-style emulators, or real floppies." />
+    content="More than 2,700 Atari ST games and homebrew, with pictures. Download the .ST disk images for a SidecarTridge Multi-device, a Gotek or real floppies." />
   <link rel="canonical" href="https://ataristpublicfloppydb.sidecartridge.com/" />
 
   <!-- Open Graph -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="SidecarTridge" />
-  <meta property="og:title" content="Atari ST Public Floppy Database — Download .ST Disk Images" />
+  <meta property="og:title" content="Atari ST Public Floppy Database: Games and Homebrew" />
   <meta property="og:description"
-    content="Download Atari ST disk images and homebrew from the public floppy database — for the SidecarTridge Multi-device, Gotek-style emulators, or real floppies." />
+    content="More than 2,700 Atari ST games and homebrew, with pictures. Download the .ST disk images for a SidecarTridge Multi-device, a Gotek or real floppies." />
   <meta property="og:url" content="https://ataristpublicfloppydb.sidecartridge.com/" />
   <meta property="og:image" content="https://sidecartridge.com/assets/images/logo/logo.png" />
   <meta property="og:image:width" content="640" />
@@ -25,9 +25,9 @@
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Atari ST Public Floppy Database — Download .ST Disk Images" />
+  <meta name="twitter:title" content="Atari ST Public Floppy Database: Games and Homebrew" />
   <meta name="twitter:description"
-    content="Download Atari ST disk images and homebrew from the public floppy database — for the SidecarTridge Multi-device, Gotek-style emulators, or real floppies." />
+    content="More than 2,700 Atari ST games and homebrew, with pictures. Download the .ST disk images for a SidecarTridge Multi-device, a Gotek or real floppies." />
   <meta name="twitter:image" content="https://sidecartridge.com/assets/images/logo/logo.png" />
 
   <!-- Structured data -->
@@ -40,7 +40,7 @@
         "@id": "https://ataristpublicfloppydb.sidecartridge.com/#website",
         "url": "https://ataristpublicfloppydb.sidecartridge.com/",
         "name": "Atari ST Public Floppy Database",
-        "description": "Download Atari ST disk images and homebrew from the public floppy database — for the SidecarTridge Multi-device, Gotek-style emulators, or real floppies.",
+        "description": "More than 2,700 Atari ST games and homebrew, with pictures. Download the .ST disk images for a SidecarTridge Multi-device, a Gotek or real floppies.",
         "inLanguage": "en",
         "publisher": { "@id": "https://sidecartridge.com/#organization" }
       },
@@ -55,8 +55,8 @@
         "@type": "CollectionPage",
         "@id": "https://ataristpublicfloppydb.sidecartridge.com/#webpage",
         "url": "https://ataristpublicfloppydb.sidecartridge.com/",
-        "name": "Atari ST Public Floppy Database — Download .ST Disk Images",
-        "description": "Download Atari ST disk images and homebrew from the public floppy database — for the SidecarTridge Multi-device, Gotek-style emulators, or real floppies.",
+        "name": "Atari ST Public Floppy Database: Games and Homebrew",
+        "description": "More than 2,700 Atari ST games and homebrew, with pictures. Download the .ST disk images for a SidecarTridge Multi-device, a Gotek or real floppies.",
         "isPartOf": { "@id": "https://ataristpublicfloppydb.sidecartridge.com/#website" },
         "inLanguage": "en"
       }
@@ -69,232 +69,311 @@
     integrity="sha384-X38yfunGUhNzHpBaEBsWLO+A0HDYOQi8ufWDkZ0k9e0eXz/tH3II7uKZ9msv++Ls" crossorigin="anonymous" />
   <!-- Grid responsiveness (sm, md, lg classes) -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/purecss@3.0.0/build/grids-responsive-min.css" />
-  <link rel="stylesheet" href="styles.css?v=1.0" />
+  <link rel="stylesheet" href="styles.css?v=2.0" />
 
   <!-- Font Awesome for icons (CDN) -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
     crossorigin="anonymous" referrerpolicy="no-referrer" />
 
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
-
+  <script src="store.js?v=2.0"></script>
+  <script src="contribute.js?v=2.0"></script>
 
   <script>
-    function appManager() {
-      const BROWSE_PAGE_SIZE = 50;
-      return {
-        baseDownloadUrl: 'https://ataristdb.sidecartridge.com/',
-        initialized: false,
-        parsedEntries: [],
-        loaded: false,
-        currentLetter: '',
-        itemsCount: 0,
-        totalLetters: 0,
-        search: '',
-        labels: [],
-        selectedLabel: '',
-        navMenuOpen: false,
-        mode: 'search',
-        selectedGroup: '',
-        browsePage: 1,
-        normalizedSearch() {
-          return String(this.search || '').trim().toLowerCase();
-        },
-        hasActiveFilters() {
-          return !!(this.normalizedSearch() || this.selectedLabel);
-        },
-        clearFilters() {
-          this.search = '';
-          this.selectedLabel = '';
-        },
-        entryMatchesFilters(entry, includeLabel = true) {
-          const q = this.normalizedSearch();
-          const name = String((entry && entry.name) || '').toLowerCase();
-          if (q && !name.includes(q)) return false;
-          if (includeLabel && this.selectedLabel && entry.label !== this.selectedLabel) return false;
-          return true;
-        },
-        filteredNewEntries() {
-          return this.parsedEntries
-            .filter(entry => !!entry.time && this.entryMatchesFilters(entry))
-            .sort((a, b) => Number(b.time) - Number(a.time));
-        },
-        filteredArchiveEntries() {
-          return this.parsedEntries
-            .filter(entry => !entry.time && this.entryMatchesFilters(entry))
-            .sort((a, b) => String(a.name).localeCompare(String(b.name)));
-        },
-        recentDisplayEntries() {
-          const limit = this.hasActiveFilters() ? 18 : 12;
-          return this.filteredNewEntries().slice(0, limit);
-        },
-        archiveDisplayEntries() {
-          return this.filteredArchiveEntries().slice(0, 80);
-        },
-        recentResultsTruncated() {
-          const limit = this.hasActiveFilters() ? 18 : 12;
-          return this.filteredNewEntries().length > limit;
-        },
-        archiveResultsTruncated() {
-          return this.filteredArchiveEntries().length > 80;
-        },
-        archiveExploreEnabled() {
-          return this.hasActiveFilters();
-        },
-        taxonomyLabels() {
-          const counts = new Map();
-          this.parsedEntries.forEach(entry => {
-            if (!entry.label || !this.entryMatchesFilters(entry, false)) return;
-            counts.set(entry.label, (counts.get(entry.label) || 0) + 1);
-          });
-          const labels = Array.from(counts.entries())
-            .map(([name, count]) => ({ name, count }))
-            .sort((a, b) => (b.count - a.count) || a.name.localeCompare(b.name));
-          if (this.selectedLabel && !labels.some(label => label.name === this.selectedLabel)) {
-            labels.unshift({ name: this.selectedLabel, count: 0 });
-          }
-          return labels;
-        },
-        totalFilteredCount() {
-          return this.filteredNewEntries().length + this.filteredArchiveEntries().length;
-        },
-        summaryText() {
-          if (!this.hasActiveFilters()) {
-            return `Tracking ${this.filteredNewEntries().length} recent arrivals and ${this.filteredArchiveEntries().length} archive entries.`;
-          }
-          return `${this.totalFilteredCount()} matches across recent arrivals and archive.`;
-        },
-        formatEntryTime(ts) {
-          if (!ts) return '';
-          return new Date(Number(ts) * 1000).toLocaleDateString();
-        },
-        recentSectionDescription() {
-          return this.hasActiveFilters()
-            ? 'Recent arrivals matching the current search and taxonomy filters.'
-            : 'Latest Atari ST additions to the public floppy database.';
-        },
-        archiveSectionDescription() {
-          return this.hasActiveFilters()
-            ? 'Archive matches from the main catalog.'
-            : 'Use the search box or taxonomy chips to explore the full archive.';
-        },
-        init() {
-          if (this.initialized) return;
-          this.initialized = true;
-          this.loadFiles();
-        },
-        async loadFiles() {
-          const baseUrl = this.baseDownloadUrl + 'db/';
-          const letters = 'abcdefghijklmnopqrstuvwxyz0123456789_';
-          // reset progress state
-          this.parsedEntries = [];
-          this.itemsCount = 0;
-          this.loaded = false;
-          this.totalLetters = letters.length;
+    const STORE = 'https://ataristdb.sidecartridge.com/v2';
+    const STEP = 200;  // cards shown at first, and with each "Show more"
 
-          for (const ch of letters) {
-            this.currentLetter = ch;
-            try {
-              const res = await fetch(`${baseUrl}${ch}.csv`);
-              if (res.ok) {
-                const txt = await res.text();
-                const lines = txt.split('\n').filter(l => l.trim());
-                for (const line of lines) {
-                  const parts = line.split(';');
-                  if (parts.length === 6) {
-                    // remove carriage returns, trim whitespace, then strip surrounding quotes
-                    const cleaned = parts.map(s => s.replace(/\r/g, '').trim().replace(/^"|"$/g, ''));
-                    const [f1, , f3, , f5, f6] = cleaned;
-                    const entry = { name: f1, time: f3 || null, label: f5, path: f6 };
-                    if (this.currentLetter === '_') {
-                      // only dedupe for underscore file
-                      if (!this.parsedEntries.some(e => e.name === entry.name && e.time === entry.time && e.label === entry.label && e.path === entry.path)) {
-                        this.parsedEntries.push(entry);
-                        this.itemsCount = this.parsedEntries.length;
-                      }
-                    } else {
-                      this.parsedEntries.push(entry);
-                      this.itemsCount = this.parsedEntries.length;
-                    }
-                  }
-                }
+    // Title screens are drawn when their card comes into view, and let go when
+    // it is far away: a letter can have hundreds.
+    const pictures = new IntersectionObserver(entries => entries.forEach(({ isIntersecting, target }) => {
+      if (isIntersecting) drawPicture(target); else target.width = target.height = 0;
+    }), { rootMargin: '400px' });
+    async function drawPicture(canvas) {
+      const { path, crc } = canvas.picture, read = () => Store.read(STORE + path, b => Store.parsePicture(b, crc));
+      try {
+        const { width, height, rgba } = await read().catch(() => pause(3000).then(read));
+        canvas.width = width;
+        canvas.height = height;
+        canvas.getContext('2d').putImageData(new ImageData(rgba, width, height), 0, 0);
+        canvas.dispatchEvent(new Event('drawn'));
+      } catch (_) {
+        canvas.dispatchEvent(new Event('unread'));  // The plain card stays
+      }
+    }
+
+    const pause = ms => new Promise(done => setTimeout(done, ms));
+
+    // A disk's bytes, held to the size and checksum of its set. The second try
+    // skips the browser's cache, which may hold an earlier publication's disk.
+    async function fetchDisk({ path, size, crc }) {
+      for (const cache of ['default', 'reload']) {
+        let bytes;
+        try {
+          const answer = await fetch(STORE + path, { cache, signal: AbortSignal.timeout(300000) });
+          bytes = answer.ok && new Uint8Array(await answer.arrayBuffer());
+        } catch (_) {
+          throw new Error('The disk can’t be reached. Check your connection and try again.');
+        }
+        if (!bytes) throw new Error('The storage can’t give this disk now. Try again in a few minutes.');
+        if (bytes.length === size && Store.crc32(bytes) === crc) return bytes;
+      }
+      throw new Error('The disk arrived damaged, so it was not saved. Try again in a few minutes.');
+    }
+
+    function saveFile(name, bytes) {
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
+      link.download = name;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+    }
+
+    function appManager() {
+      // Outside the page's reactive state: thousands of records nobody edits
+      let all = [], fresh = [], at = '', left = {}, listed = [], long = {}, sets = {};
+      return {
+        letters: Store.LETTERS,
+        state: 'loading',
+        errorKind: '',
+        progress: 0,
+        total: 0,
+        counts: {},
+        hasNew: false,
+        view: '',
+        letter: '',
+        crews: [],
+        crew: '',
+        query: '',
+        found: 0,
+        shown: [],
+        opened: [],
+        missing: false,
+        text: {},
+        disks: [],
+        disksFailed: '',
+        navMenuOpen: false,
+        async init() {
+          history.scrollRestoration = 'manual';
+          window.addEventListener('hashchange', () => this.route());
+          // A link opens its view at the start; only Back and Forward, where it was left
+          document.addEventListener('click', event => {
+            const link = event.target.closest('a[href^="#"]');
+            if (link && !event.defaultPrevented) delete left[link.hash.slice(1)];
+          });
+          await this.loadGames();
+        },
+        async loadGames() {
+          this.state = 'loading';
+          this.progress = 0;
+          try {
+            const list = await Store.load(STORE, (done, total) => { this.progress = Math.round(100 * done / total); });
+            all = list.games;
+            fresh = list.fresh;
+          } catch (error) {
+            this.errorKind = error.kind || 'damaged';
+            this.state = 'failed';
+            return;
+          }
+          this.total = all.length;
+          this.hasNew = fresh.length > 0;
+          this.state = 'ready';
+          this.route();
+        },
+        // The address says what is shown, so Back works and a view can be
+        // kept: #new, #A (0 for numbers), #find=xenon, #game=1ECD37AB. One crew's
+        // games are #crew=D-Bug, #A&crew=D-Bug, #find=xenon&crew=D-Bug
+        route() {
+          if (this.state !== 'ready') return;
+          const address = location.hash.slice(1), text = s => { try { return decodeURIComponent(s); } catch (_) { return s; } };
+          const [, what, crew = ''] = /^(.*?)(?:(?:^|&)crew=([^&]*))?$/.exec(address);
+          const hash = text(what);
+          this.crew = all.some(g => g.crew === text(crew)) ? text(crew) : '';
+          const games = this.crew ? all.filter(g => g.crew === this.crew) : all;
+          this.crews = Store.crews(all);
+          this.counts = {};
+          for (const game of games) this.counts[game.letter] = (this.counts[game.letter] || 0) + 1;
+          const known = hash.length === 1 && this.letters.includes(hash) && (this.crew || this.counts[hash]);
+          if (address !== at) {
+            left[at] = scrollY;
+            const card = `.games-grid a[href="#${at}"]`, kept = hash.startsWith('game=') ? undefined : left[address];
+            // Alpine's x-show shows things in the next frame: measure after it
+            this.$nextTick(() => requestAnimationFrame(() => {
+              if (kept !== undefined) {
+                scrollTo(0, kept);
+                if (card.includes('#game=')) document.querySelector(card)?.focus({ preventScroll: true });
+                return;
               }
-            } catch (e) {
-              // ignore missing or inaccessible files
+              // A view not seen before starts at the search, or its results would
+              // be under a phone's screen. If they are in sight nothing moves: a
+              // click just after a key would land on something else
+              const top = document.querySelector('.games-heading').getBoundingClientRect().top;
+              const inSight = this.view !== 'game' && top >= 0 && top >= document.querySelector('.games-search').getBoundingClientRect().bottom && top < innerHeight * 0.75;
+              if (!address || !inSight) scrollTo(0, address ? this.$refs.games.getBoundingClientRect().top + scrollY : 0);
+            }));
+            at = address;
+          }
+          const game = hash.startsWith('game=') && all.find(g => Store.hex(g.id) === hash.slice(5));
+          this.missing = hash.startsWith('game=') && !game;
+          if (game) {
+            this.view = 'game';
+            this.query = '';
+            this.shown = all.filter(g => g.set === game.set && g !== game).map(g => ({ game: g }));
+            this.found = this.shown.length;
+            this.openGame(game);
+            return;
+          }
+          this.opened = [];
+          if (hash.startsWith('find=')) {
+            this.view = 'find';
+            this.query = hash.slice(5);
+            const found = Store.search(all, this.query);
+            this.crews = this.crewsIn(found);
+            this.list(found.filter(g => !this.crew || g.crew === this.crew));
+            return;
+          }
+          this.query = '';
+          if (this.crew && !known) {
+            this.view = 'crew';
+            this.list(Store.byNumber(games));
+            return;
+          }
+          if (this.hasNew && (hash === 'new' || !known)) {
+            this.view = 'new';
+            this.shown = fresh;
+          } else {
+            this.view = 'letter';
+            this.letter = known ? hash : [...this.letters].find(l => l !== '0' && this.counts[l]) || '0';
+            this.crews = this.crewsIn(all.filter(game => game.letter === this.letter));
+            this.shown = games.filter(game => game.letter === this.letter).map(game => ({ game }));
+          }
+          this.found = this.shown.length;
+        },
+        list(games) {
+          listed = games;
+          this.found = games.length;
+          this.shown = games.slice(0, long[at] || STEP).map(game => ({ game }));
+        },
+        showMore() {
+          const first = this.shown.length;
+          long[at] = first + STEP;
+          this.list(listed);
+          // The button may be gone: the keyboard goes on at the first new game
+          this.$nextTick(() => document.querySelectorAll('.games-grid .game-card')[first].focus({ preventScroll: true }));
+        },
+        // Every crew keeps its place, with how many of these games it has
+        crewsIn(games) {
+          const here = new Map(Store.crews(games).map(c => [c.name, c.games]));
+          return Store.crews(all).map(c => ({ name: c.name, games: here.get(c.name) || 0 }));
+        },
+        // The same letter or search, of another crew or of all
+        crewAddress(crew) {
+          const what = this.view === 'letter' ? this.letter : this.view === 'find' ? 'find=' + encodeURIComponent(this.query) : '';
+          return '#' + ([what, crew && 'crew=' + encodeURIComponent(crew)].filter(Boolean).join('&') || 'new');
+        },
+        typed() {
+          // The delayed last key, when another view was opened meanwhile
+          if (!this.query.trim() && this.view !== 'find') return;
+          const hash = [this.query.trim() && 'find=' + encodeURIComponent(this.query), this.crew && 'crew=' + encodeURIComponent(this.crew)]
+            .filter(Boolean).join('&');
+          // One step of Back leaves the search, not one per key
+          history[this.view === 'find' ? 'replaceState' : 'pushState'](null, '', '#' + hash);
+          delete left[location.hash.slice(1)];
+          this.route();
+        },
+        letterName(letter) { return letter === '0' ? '0–9' : letter; },
+        heading() {
+          if (this.view === 'game') return this.disks.length > 1 ? 'Also on these disks' : 'Also on this disk';
+          if (this.view === 'new') return 'New homebrew';
+          if (this.view === 'crew') return this.crew;
+          const what = this.view === 'find' ? `“${this.query.trim()}”` : this.letter === '0' ? 'Numbers and symbols' : this.letter;
+          return this.crew ? `${what} · ${this.crew}` : what;
+        },
+        note() {
+          if (this.view === 'new') return 'The latest homebrew, newest first.';
+          if (this.view === 'find' && this.found > this.shown.length) {
+            return `The first ${this.shown.length}. Add a word to narrow the search.`;
+          }
+          if (this.view === 'crew' && this.found > this.shown.length) return `The first ${this.shown.length}, by collection number.`;
+          return '';
+        },
+        nothing() {
+          if (this.view !== 'find') return 'This crew has no game with this letter.';
+          return this.crews.some(c => c.games) ? `${this.crew} has nothing with these words. Other crews have.` : 'No game, publisher or disk has these words.';
+        },
+        about(game) { return [game.publisher, game.year || ''].filter(Boolean).join(' · '); },
+        day(date) { return date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }); },
+        // --- A game and its disks
+        async openGame(game) {
+          this.opened = [game];
+          this.text = {};
+          this.disksFailed = '';
+          // A set opened before keeps what was downloaded, or still is
+          this.disks = sets[game.set] || [];
+          const still = () => this.opened[0]?.id === game.id;
+          if (game.txt !== null) {
+            Store.read(STORE + Store.textPath(game), b => Store.parseText(b, game.txt))
+              .then(text => text, () => ({ description: 'The description of this game can’t be loaded.' }))
+              .then(text => { if (still()) this.text = text; });
+          }
+          if (this.disks.length) return;
+          try {
+            const disks = await Store.read(STORE + Store.setPath(game),
+              b => Store.parseSet(b, game.set, game.disks, game.setCrc));
+            // Leaving a game and coming back asks twice: the first answer counts
+            if (!still()) return;
+            this.disksFailed = '';
+            if (!this.disks.length) this.disks = sets[game.set] = disks.map(d => ({ ...d, name: Store.cardName(d.label).replace(/\.rw$/, ''), state: '', error: '' }));
+          } catch (error) {
+            if (still() && !this.disks.length) this.disksFailed = error.kind || 'damaged';
+          }
+        },
+        screens(game) {
+          return [['Title screen', Store.picturePath(game), game.pic], ['The game', Store.playPath(game), game.ply]]
+            .filter(([, , crc]) => crc !== null).map(([name, path, crc]) => ({ name, path, crc }));
+        },
+        // Verdicts of the collection's tests; the published disk is the patched one
+        facts(game) {
+          const says = ['', 'works', 'works, patched for the Multi-device', 'does not work'];
+          return [['Crew', game.number && game.crew], ['Collection number', game.number], ['Atari ST', says[game.st]], ['Atari STE', says[game.ste]],
+            ['Memory', game.ram ? (game.ram < 1024 ? `${game.ram} KB` : `${game.ram / 1024} MB`) : '']]
+            .filter(([, value]) => value).map(([name, value]) => ({ name, value }));
+        },
+        diskState(disk) {
+          return { waiting: 'Waiting', loading: 'Downloading…', done: 'Downloaded', failed: disk.error }[disk.state] || '';
+        },
+        busy(disk) { return ['waiting', 'loading'].includes(disk.state); },
+        // The disks not downloaded yet; all of them again when none is left
+        rest() {
+          const rest = this.disks.filter(d => d.state !== 'done');
+          return rest.length ? rest : this.disks;
+        },
+        // One disk after another
+        async download(disks) {
+          disks = disks.filter(d => !this.busy(d));
+          for (const disk of disks) disk.state = 'waiting';
+          for (const disk of disks) {
+            disk.state = 'loading';
+            try {
+              saveFile(disk.name, await fetchDisk(disk));
+              disk.state = 'done';
+            } catch (error) {
+              disk.error = error.message;
+              disk.state = 'failed';
             }
           }
-          this.currentLetter = '';
-          // collect unique labels
-          const set = new Set(this.parsedEntries.map(e => e.label).filter(Boolean));
-          this.labels = Array.from(set).sort();
-          this.loaded = true;
         },
-        // ----- Browse-by-letter mode -----
-        firstCharKey(name) {
-          const c = String(name || '').trim().charAt(0).toUpperCase();
-          if (c >= 'A' && c <= 'Z') return c;
-          if (c >= '0' && c <= '9') return c;
-          return '#';
-        },
-        browseGroups() {
-          // "New" = timestamped entries (same set as the Recent stat / What's New).
-          // Letters = the archive (untimestamped), grouped by the name's first character.
-          const counts = new Map();
-          let newCount = 0;
-          this.parsedEntries.forEach(e => {
-            if (e.time) { newCount += 1; return; }
-            const k = this.firstCharKey(e.name);
-            counts.set(k, (counts.get(k) || 0) + 1);
-          });
-          const groups = [{ key: '_', label: 'New', count: newCount }];
-          for (const k of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789') {
-            groups.push({ key: k, label: k, count: counts.get(k) || 0 });
-          }
-          if (counts.get('#')) groups.push({ key: '#', label: '#', count: counts.get('#') });
-          return groups;
-        },
-        setMode(m) {
-          this.mode = m;
-          if (m === 'browse' && !this.selectedGroup) {
-            const first = this.browseGroups().find(g => g.count > 0);
-            this.selectedGroup = first ? first.key : '';
-            this.browsePage = 1;
-          }
-        },
-        setBrowseGroup(key) {
-          this.selectedGroup = this.selectedGroup === key ? '' : key;
-          this.browsePage = 1;
-        },
-        browseEntriesAll() {
-          if (this.selectedGroup === '_') {
-            return this.parsedEntries.filter(e => !!e.time).slice()
-              .sort((a, b) => Number(b.time) - Number(a.time));
-          }
-          return this.parsedEntries
-            .filter(e => !e.time && this.firstCharKey(e.name) === this.selectedGroup)
-            .slice().sort((a, b) => String(a.name).localeCompare(String(b.name)));
-        },
-        browseTotalPages() {
-          return Math.max(1, Math.ceil(this.browseEntriesAll().length / BROWSE_PAGE_SIZE));
-        },
-        browsePageEntries() {
-          const start = (this.browsePage - 1) * BROWSE_PAGE_SIZE;
-          return this.browseEntriesAll().slice(start, start + BROWSE_PAGE_SIZE);
-        },
-        browsePrev() {
-          if (this.browsePage > 1) this.browsePage--;
-        },
-        browseNext() {
-          if (this.browsePage < this.browseTotalPages()) this.browsePage++;
+        picture(canvas, path, crc) {
+          canvas.picture = { path, crc };
+          pictures.observe(canvas);
         }
       };
     }
   </script>
 
-<!-- Cookie banner and analytics, as on sidecartridge.com
-     (sidecartridge-website: _includes/framework/cookie-consent.html and
-     google-analytics.html). https://github.com/orestbida/cookieconsent v2.9.2,
-     MIT, inlined verbatim. The privacy and contact links point at the
-     main site instead of placeholders.
+<!-- Cookie banner and analytics, as on sidecartridge.com.
+     https://github.com/orestbida/cookieconsent v2.9.2, MIT, inlined verbatim.
+     The privacy and contact links point at the main site instead of
+     placeholders.
      Shared consent: cookieconsent writes cc_cookie with Domain=<cookie_domain>,
      and its default is location.hostname, so sidecartridge.com's cookie already
      covers every subdomain. This page sets cookie_domain to sidecartridge.com
@@ -443,7 +522,7 @@
 </script>
 </head>
 
-<body class="browser-page" x-data="appManager()" x-init="init()">
+<body class="browser-page" x-data="appManager()">
   <header class="app-header">
     <div class="app-header-inner">
       <div class="app-header-copy">
@@ -463,8 +542,7 @@
   <nav id="primaryNav" class="app-nav" :class="{'is-open': navMenuOpen}">
     <div class="app-nav-inner">
       <a href="#" class="app-nav-link is-active" aria-current="page">Floppy DB</a>
-      <a href="https://docs.sidecartridge.com/sidecartridge-multidevice/publicfloppydb/#how-to-contribute"
-        target="_blank" class="app-nav-link" @click="navMenuOpen = false">Contribute</a>
+      <a href="#" class="app-nav-link" @click.prevent="navMenuOpen = false; openContribute()">Contribute</a>
       <a href="https://docs.sidecartridge.com/sidecartridge-multidevice/microfirmwares/browser/" target="_blank"
         class="app-nav-link" @click="navMenuOpen = false">Help</a>
     </div>
@@ -475,224 +553,151 @@
     <section class="browser-hero">
       <div class="browser-hero-copy">
         <span class="browser-kicker">Public Floppy Database</span>
-        <h2>Explore new Atari ST homebrew alongside the timeless classics.</h2>
+        <h2>Atari ST games and new homebrew, ready to download</h2>
         <p>
-          Download Atari ST disk images for any setup — a <a
+          Find a game by letter, by crew or by words, and download its disks as .ST images for a <a
             href="https://sidecartridge.com/products/sidecartridge-multidevice-atari-st/" target="_blank"
-            rel="noopener">SidecarTridge Multi-device</a>, a Gotek-style floppy emulator, or real floppies. The database
-          runs in two directions: fresh homebrew uploads and classic .ST images preserved in crew collections, so use
-          What&apos;s New for the latest arrivals and search the archive to revisit old favorites.
+            rel="noopener">SidecarTridge Multi-device</a>, a Gotek-style floppy emulator or real floppies. If a game had
+          to be patched to run on the Multi-device, you get the patched disk.
+        </p>
+        <p>
+          To read about each menu disk and what was fixed, see <a href="https://menudisks.sidecartridge.com/"
+            target="_blank" rel="noopener">Menu Disks on the Multi-device</a>.
         </p>
       </div>
-      <div class="browser-stat-grid">
-        <div class="browser-stat-card">
-          <span>Recent</span>
-          <strong x-text="parsedEntries.filter(entry => !!entry.time).length"></strong>
-        </div>
-        <div class="browser-stat-card">
-          <span>Archive</span>
-          <strong x-text="parsedEntries.filter(entry => !entry.time).length"></strong>
-        </div>
-        <div class="browser-stat-card">
-          <span>Labels</span>
-          <strong x-text="labels.length"></strong>
-        </div>
-      </div>
     </section>
-    <div x-show="!loaded" class="browser-loading">
-      <div class="browser-loading-card">
-        <i class="fas fa-spinner fa-spin"></i>
-        <div>
-          <strong>Indexing floppy database…</strong>
-          <p>Loaded <span x-text="itemsCount"></span> items so far.</p>
-        </div>
+    <div x-show="state === 'loading'" class="browser-loading-card" role="status">
+      <i class="fas fa-spinner fa-spin"></i>
+      <div>
+        <strong>Loading the list of games…</strong>
+        <p><span x-text="progress"></span>%</p>
       </div>
     </div>
-    <div x-show="loaded" class="browser-shell">
-      <div class="mode-toggle" role="tablist" aria-label="View mode">
-        <button type="button" class="mode-tab" :class="{'is-active': mode === 'search'}"
-          @click="setMode('search')">Search by title</button>
-        <button type="button" class="mode-tab" :class="{'is-active': mode === 'browse'}"
-          @click="setMode('browse')">Browse A–Z</button>
-      </div>
-
-      <div x-show="mode === 'search'">
-      <section class="browser-filter-panel">
-        <div class="browser-search-row">
-          <label class="browser-search-field">
-            <i class="fas fa-magnifying-glass"></i>
-            <input type="text" x-model="search" placeholder="Search by title…"
-              title="Search by application title" />
-          </label>
-          <button type="button" class="pure-button" x-show="hasActiveFilters()" @click="clearFilters()">Clear
-            Filters</button>
-        </div>
-        <div class="browser-taxonomy">
-          <button type="button" class="taxonomy-chip" :class="{'active': !selectedLabel}"
-            @click="selectedLabel = ''">
-            <span>All Labels</span>
-            <strong x-text="parsedEntries.filter(entry => entryMatchesFilters(entry, false)).length"></strong>
-          </button>
-          <template x-for="label in taxonomyLabels()" :key="label.name">
-            <button type="button" class="taxonomy-chip" :class="{'active': selectedLabel === label.name}"
-              @click="selectedLabel = selectedLabel === label.name ? '' : label.name">
-              <span x-text="label.name"></span>
-              <strong x-text="label.count"></strong>
-            </button>
+    <div x-show="state === 'failed'" x-cloak class="games-failed" role="alert">
+      <h2 x-show="errorKind === 'network'">The list of games can’t be loaded</h2>
+      <p x-show="errorKind === 'network'">Check your connection and try again.</p>
+      <h2 x-show="errorKind === 'layout'">This page needs an update</h2>
+      <p x-show="errorKind === 'layout'">The list of games has changed to a format that this version can’t read.
+        Load the page again to get the newest version.</p>
+      <h2 x-show="errorKind === 'damaged'">The list of games arrived incomplete</h2>
+      <p x-show="errorKind === 'damaged'">It may be being updated right now. Try again in a few minutes.</p>
+      <button type="button" class="pure-button pure-button-primary"
+        @click="errorKind === 'layout' ? location.reload() : loadGames()">Try again</button>
+    </div>
+    <div x-show="state === 'ready'" x-cloak x-ref="games">
+      <section class="games-search">
+        <label class="browser-search-field">
+          <i class="fas fa-search"></i>
+          <input type="search" x-model="query" @input.debounce.150ms="typed()" autocomplete="off"
+            aria-label="Search by title, publisher or disk"
+            :placeholder="`Search ${total.toLocaleString()} games by title, publisher or disk`">
+        </label>
+        <div class="games-letters">
+          <a href="#new" x-show="hasNew" class="games-letter games-letter-new"
+            :class="{'is-active': view === 'new'}">New</a>
+          <template x-for="l in letters" :key="l">
+            <a :href="counts[l] ? '#' + l + (crew && '&crew=' + encodeURIComponent(crew)) : null" class="games-letter" x-text="letterName(l)"
+              :class="{'is-active': view === 'letter' && letter === l, 'is-disabled': !counts[l]}"></a>
           </template>
         </div>
-        <p class="browser-summary" x-text="summaryText()"></p>
-      </section>
-
-      <section class="browser-section">
-        <div class="browser-section-head">
-          <div>
-            <span class="browser-section-kicker">Recent</span>
-            <h3>What’s New</h3>
-          </div>
-          <span class="browser-count-badge" x-text="filteredNewEntries().length"></span>
-        </div>
-        <p class="browser-section-copy" x-text="recentSectionDescription()"></p>
-        <template x-if="recentDisplayEntries().length > 0">
-          <div class="browser-card-grid">
-            <template x-for="(entry, idx) in recentDisplayEntries()" :key="entry.path + '-recent-' + idx">
-              <article class="browser-entry-card browser-entry-featured">
-                <div class="browser-entry-featured-main">
-                  <div class="browser-entry-topline">
-                    <span class="browser-entry-date" x-text="formatEntryTime(entry.time)"></span>
-                    <span class="browser-entry-tag" x-show="entry.label" x-text="entry.label"></span>
-                  </div>
-                  <h4 x-text="entry.name"></h4>
-                  <p class="browser-entry-path" x-text="entry.path"></p>
-                </div>
-                <div class="browser-entry-actions browser-entry-actions-rail">
-                  <a class="browser-download-button" :href="baseDownloadUrl + entry.path" target="_blank"
-                    rel="noopener" aria-label="Download image">
-                    <span class="fas fa-download" aria-hidden="true"></span>
-                  </a>
-                </div>
-              </article>
-            </template>
-          </div>
-        </template>
-        <p class="browser-inline-note" x-show="recentResultsTruncated()">Showing the first recent matches. Narrow the
-          search or choose a taxonomy chip to focus the list.</p>
-        <template x-if="recentDisplayEntries().length === 0">
-          <div class="browser-empty-state">
-            <i class="fas fa-box-open"></i>
-            <p>No recent arrivals match the current filters.</p>
-          </div>
-        </template>
-      </section>
-
-      <section class="browser-section browser-section-archive">
-        <div class="browser-section-head">
-          <div>
-            <span class="browser-section-kicker">Archive</span>
-            <h3>Main Catalog</h3>
-          </div>
-          <span class="browser-count-badge" x-text="filteredArchiveEntries().length"></span>
-        </div>
-        <p class="browser-section-copy" x-text="archiveSectionDescription()"></p>
-        <template x-if="archiveExploreEnabled() && archiveDisplayEntries().length > 0">
-          <div class="browser-list">
-            <template x-for="(entry, idx) in archiveDisplayEntries()" :key="entry.path + '-archive-' + idx">
-              <article class="browser-entry-row">
-                <div class="browser-entry-row-main">
-                  <div class="browser-entry-row-title">
-                    <h4 x-text="entry.name"></h4>
-                    <span class="browser-entry-tag" x-show="entry.label" x-text="entry.label"></span>
-                  </div>
-                  <p class="browser-entry-path" x-text="entry.path"></p>
-                </div>
-                <div class="browser-entry-actions browser-entry-actions-rail">
-                  <a class="browser-download-button" :href="baseDownloadUrl + entry.path" target="_blank"
-                    rel="noopener" aria-label="Download image">
-                    <span class="fas fa-download" aria-hidden="true"></span>
-                  </a>
-                </div>
-              </article>
-            </template>
-          </div>
-        </template>
-        <p class="browser-inline-note" x-show="archiveExploreEnabled() && archiveResultsTruncated()">Showing the first
-          80 archive matches. Refine the search or taxonomy to narrow it down.</p>
-        <template x-if="!archiveExploreEnabled()">
-          <div class="browser-empty-state browser-empty-state-muted">
-            <i class="fas fa-tags"></i>
-            <p>Use the search box or taxonomy chips to explore the full archive without flooding the page.</p>
-          </div>
-        </template>
-        <template x-if="archiveExploreEnabled() && archiveDisplayEntries().length === 0">
-          <div class="browser-empty-state">
-            <i class="fas fa-folder-open"></i>
-            <p>No archive entries match the current filters.</p>
-          </div>
-        </template>
-      </section>
-      </div>
-
-      <div x-show="mode === 'browse'">
-        <section class="browser-section">
-          <div class="browser-section-head">
-            <div>
-              <span class="browser-section-kicker">Browse</span>
-              <h3>By letter or number</h3>
-            </div>
-            <span class="browser-count-badge" x-show="selectedGroup" x-text="browseEntriesAll().length"></span>
-          </div>
-          <p class="browser-section-copy">Pick a letter or number to look through the catalog, one page at a time.</p>
-          <div class="browse-az">
-            <template x-for="g in browseGroups()" :key="g.key">
-              <button type="button" class="browse-az-btn"
-                :class="{'is-active': selectedGroup === g.key, 'is-disabled': g.count === 0, 'browse-az-new': g.key === '_'}"
-                :disabled="g.count === 0" @click="setBrowseGroup(g.key)" :title="g.count + ' items'"
-                x-text="g.label"></button>
-            </template>
-          </div>
-          <template x-if="!selectedGroup">
-            <div class="browser-empty-state browser-empty-state-muted">
-              <i class="fas fa-hand-pointer"></i>
-              <p>Pick a letter or number above to start browsing.</p>
-            </div>
+        <div class="games-crews" role="group" aria-label="Crew">
+          <a :href="crewAddress('')" class="games-crew" :class="{'is-active': !crew}" :aria-current="!crew">All</a>
+          <template x-for="c in crews" :key="c.name">
+            <a :href="c.games ? crewAddress(c.name) : null" class="games-crew" :aria-current="crew === c.name"
+              :class="{'is-active': crew === c.name}"><span x-text="c.name"></span>
+              <small x-text="' ' + c.games.toLocaleString()"></small></a>
           </template>
-          <template x-if="selectedGroup && browsePageEntries().length > 0">
-            <div>
-              <div class="browser-list">
-                <template x-for="(entry, idx) in browsePageEntries()" :key="entry.path + '-browse-' + idx">
-                  <article class="browser-entry-row">
-                    <div class="browser-entry-row-main">
-                      <div class="browser-entry-row-title">
-                        <span class="browser-entry-date" x-show="entry.time"
-                          x-text="formatEntryTime(entry.time)"></span>
-                        <h4 x-text="entry.name"></h4>
-                        <span class="browser-entry-tag" x-show="entry.label" x-text="entry.label"></span>
-                      </div>
-                      <p class="browser-entry-path" x-text="entry.path"></p>
-                    </div>
-                    <div class="browser-entry-actions browser-entry-actions-rail">
-                      <a class="browser-download-button" :href="baseDownloadUrl + entry.path" target="_blank"
-                        rel="noopener" aria-label="Download image">
-                        <span class="fas fa-download" aria-hidden="true"></span>
-                      </a>
-                    </div>
-                  </article>
+        </div>
+      </section>
+      <template x-for="game in opened" :key="game.id">
+        <article class="game">
+          <h2 x-text="game.title" tabindex="-1"
+            x-init="requestAnimationFrame(() => $el.focus({ preventScroll: true }))"></h2>
+          <p class="games-note" x-show="about(game)" x-text="about(game)"></p>
+          <div class="game-screens" x-show="screens(game).length">
+            <template x-for="screen in screens(game)" :key="screen.path">
+              <span class="game-picture">
+                <span x-text="screen.name" aria-hidden="true"></span>
+                <canvas width="0" height="0" role="img" :aria-label="screen.name"
+                  x-init="picture($el, screen.path, screen.crc)"
+                  @drawn="$el.ariaLabel = screen.name"
+                  @unread="$el.ariaLabel = $el.previousElementSibling.textContent = `${screen.name}: it can’t be loaded`"></canvas>
+              </span>
+            </template>
+          </div>
+          <p x-show="text.description" x-text="text.description"></p>
+          <dl class="game-facts">
+            <template x-for="fact in facts(game)" :key="fact.name">
+              <div>
+                <dt x-text="fact.name"></dt>
+                <dd x-text="fact.value" x-show="fact.name !== 'Crew'"></dd>
+                <dd x-show="fact.name === 'Crew'"><a :href="'#crew=' + encodeURIComponent(game.crew)" x-text="game.crew"></a></dd>
+              </div>
+            </template>
+            <div x-show="text.steps">
+              <dt>To start it</dt>
+              <dd x-text="text.steps"></dd>
+            </div>
+          </dl>
+          <section class="game-disks">
+            <h3 x-text="game.disks > 1 ? `${game.disks} disks` : 'Disk'"></h3>
+            <div x-show="disksFailed" role="alert">
+              <p x-text="disksFailed === 'network' ? 'The list of disks can’t be loaded. Check your connection, or try again in a few minutes.'
+                : 'The disks can’t be read. The list of games may have changed since this page was opened.'"></p>
+              <button type="button" class="pure-button" @click="disksFailed === 'network' ? openGame(game) : location.reload()"
+                x-text="disksFailed === 'network' ? 'Try again' : 'Load it again'"></button>
+            </div>
+            <ul>
+              <template x-for="disk in disks" :key="disk.number">
+                <li>
+                  <div class="game-disk">
+                    <span class="game-disk-name" x-text="disk.name"></span>
+                    <span class="games-note" x-show="disks.length > 1 && disk.number === game.diskNumber">the game is on this disk</span>
+                    <span class="game-disk-size" x-text="`${Math.round(disk.size / 1024)} KB`"></span>
+                    <button type="button" class="pure-button" :class="{'pure-button-primary': disks.length === 1}"
+                      :aria-disabled="busy(disk)" :aria-label="'Download ' + disk.name" @click="download([disk])">Download</button>
+                  </div>
+                  <p class="game-disk-state" :class="'is-' + disk.state" x-show="disk.state" x-text="diskState(disk)"
+                    role="status"></p>
+                </li>
+              </template>
+            </ul>
+            <div class="game-download" x-show="disks.length > 1">
+              <p class="games-note">Your browser may ask you to allow several downloads.</p>
+              <button type="button" class="pure-button pure-button-primary" :aria-disabled="disks.some(d => busy(d))"
+                @click="download(rest())"
+                x-text="rest().length < disks.length ? 'Download the rest' : `Download the ${disks.length} disks`"></button>
+            </div>
+          </section>
+        </article>
+      </template>
+      <p class="games-missing" role="status" x-show="missing">The game of this address is not in the list.</p>
+      <section x-show="view !== 'game' || found">
+        <div class="games-heading">
+          <h2 x-text="heading()"></h2>
+          <span class="browser-count-badge" x-text="found.toLocaleString()"></span>
+        </div>
+        <p class="games-note" x-show="note()" x-text="note()"></p>
+        <p class="games-note" x-show="!found && view !== 'game'"
+          x-text="nothing()"></p>
+        <div class="games-grid">
+          <template x-for="{ game, date } in shown" :key="game.id">
+            <a class="game-card" :href="'#game=' + Store.hex(game.id)">
+              <span class="game-picture">
+                <span x-text="game.title" aria-hidden="true"></span>
+                <template x-if="game.pic !== null">
+                  <canvas width="0" height="0" x-init="picture($el, Store.picturePath(game), game.pic)"></canvas>
                 </template>
-              </div>
-              <div class="browse-pager" x-show="browseTotalPages() > 1">
-                <button type="button" class="pure-button" :disabled="browsePage <= 1"
-                  @click="browsePrev()">‹ Prev</button>
-                <span class="browse-pager-info"
-                  x-text="'Page ' + browsePage + ' of ' + browseTotalPages() + ' (' + browseEntriesAll().length + ' items)'"></span>
-                <button type="button" class="pure-button" :disabled="browsePage >= browseTotalPages()"
-                  @click="browseNext()">Next ›</button>
-              </div>
-            </div>
+              </span>
+              <strong x-text="game.title"></strong>
+              <span x-show="about(game)" x-text="about(game)"></span>
+              <span x-text="date ? day(date) : game.disk"></span>
+            </a>
           </template>
-        </section>
-      </div>
+        </div>
+        <button type="button" class="pure-button games-more" x-show="view !== 'game' && found > shown.length" @click="showMore()">Show more</button>
+      </section>
     </div>
-
   </main>
 
   <!-- Footer information in-page -->
