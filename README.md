@@ -1,6 +1,6 @@
 # atarist-public-floppy-database-web
 
-Browsable website of the images downloadable with the SidecarTridge Multi-device.
+Browsable website of the Atari ST games and homebrew downloadable with the SidecarTridge Multi-device.
 
 **Live:** https://ataristpublicfloppydb.sidecartridge.com/
 
@@ -13,8 +13,8 @@ device.
 ## Stack
 
 Plain static page, no build step. Alpine.js, Pure.css and Font Awesome load from CDNs. The local
-files are `index.html`, `styles.css`, `favicon.png` and `store.js`, which reads the public storage
-and is an unchanged copy of md-browser's.
+files are `index.html`, `styles.css`, `favicon.png`, `store.js`, which reads the public storage, and
+`contribute.js`, the window to send a disk. The last two are unchanged copies of md-browser's.
 
 ## Run locally
 
@@ -51,6 +51,6 @@ Multi-device link to its
 ## Data
 
 The page reads `https://ataristdb.sidecartridge.com/v2/console/`: binary files with a catalogue, one
-index per letter, the newest homebrew, and the pictures, texts and disks of each game. `store.js`
-checks them against the sizes and checksums that the storage lists. It reads version 5 of that layout, and says that the page
+index per letter, the newest homebrew, and the pictures, texts and disks of each game. The page
+checks them against the sizes and checksums that the storage lists. `store.js` reads version 5 of that layout, and says that the page
 needs an update when it finds another.

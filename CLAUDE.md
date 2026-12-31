@@ -15,6 +15,9 @@ from CDNs. Run locally with `python3 -m http.server` and open the root.
 **Files.**
 - `store.js`: reads the public storage. An unchanged copy of `md-browser`'s:
   don't edit it, copy the new version over it.
+- `contribute.js`: the window that "Contribute" opens. Also `md-browser`'s,
+  unchanged. The email address is joined at run time, against spam robots: never
+  write it whole in a file.
 - `styles.css`: `md-browser`'s, unused file-manager rules included. The rules of
   this site alone are at the end, under "Only on the public site".
 - `index.html`: the page. All its logic is one Alpine component, `appManager()`,
@@ -34,7 +37,7 @@ the device, "Return to Booster" and the `.cgi`/SSI calls are gone. `download()`
 fetches each disk, checks its size and CRC-32 and saves it as `.st` (the device
 uses `.st.rw`). Because of this site's introduction, a view opened by a link or a
 search moves the page to the search block, unless its results are already in
-sight; Back and Forward restore the place.
+sight; Back and Forward restore a list's place, and open a game at its start.
 
 **Tests.** `node --test` runs `tests/store.test.mjs` (the reader) and
 `tests/page.test.mjs` (the page in headless Chrome, `tests/browser.mjs`) against

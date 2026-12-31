@@ -192,6 +192,33 @@ test('a letter chosen again opens at its start', async () => {
   } finally { await width(1280, 900); }
 });
 
+test('on a phone, the crew of a game opens at its start', async () => {
+  await width(375, 740);
+  try {
+    const game = games.find(g => g.number && games.filter(o => o.crew === g.crew).length > 10);
+    await openGame(game);
+    await page.until(`document.querySelector('.game-screens canvas')?.width === 320 || !document.querySelector('.game-screens canvas')`);
+    // A real game's page can be this long, with nothing else on the screen
+    await page.eval(`document.querySelector('.game').style.paddingBottom = '2000px'; scrollTo(0, 1200)`);
+    assert.equal(await page.eval('scrollY'), 1200);
+    await page.eval(`document.querySelector('.game-facts a').click()`);
+    await page.until(`(() => { const h = document.querySelector('.games-heading h2'), y = h.getBoundingClientRect().top; return h.innerText === ${JSON.stringify(game.crew)} && y > 0 && y < innerHeight; })()`, 3000);
+  } finally { await width(1280, 900); }
+});
+
+test('Contribute does not forget the place of the first list', async () => {
+  await open();
+  await page.eval('scrollTo(0, 300)');
+  const y = await page.eval('scrollY');
+  await page.eval(`location.hash = '#A'`);
+  await page.until(`document.querySelector('.games-heading h2').innerText === 'A'`);
+  await page.eval(`[...document.querySelectorAll('.app-nav-link')].find(a => a.innerText === 'Contribute').click()`);
+  await page.eval(`document.querySelector('#contribute [data-close]').click()`);
+  await page.eval('history.back()');
+  await page.until(`!location.hash && Math.abs(scrollY - ${y}) < 1`, 3000);
+  assert.ok(y > 0);
+});
+
 test('leaving a game by its letter does not send the focus to its card', async () => {
   const game = games.find(g => g.letter === 'S');
   await openGame(game);
@@ -368,6 +395,36 @@ test('on a phone nothing is wider than the screen', async () => {
     await page.click('.app-nav-toggle');
     await page.until(`document.querySelector('.app-nav-link').offsetParent`);
   } finally { await width(1280, 900); }
+});
+
+test('Contribute: the form or an email, without leaving the list', async () => {
+  await open('#A');
+  await page.eval(`[...document.querySelectorAll('.app-nav-link')].find(a => a.innerText === 'Contribute').click()`);
+  await page.until(`document.querySelector('#contribute').open`);
+  assert.match(await page.eval(`document.querySelector('#contribute [data-form]').href`), /^https:\/\/github\.com\/sidecartridge\/atarist-public-floppy-db\/issues\/new/);
+  await page.click('#contribute [data-email]');
+  await page.until(`document.querySelector('#contribute [data-step=email]').offsetParent`);
+  const address = await page.eval(`document.querySelector('#contribute input').value`);
+  assert.match(address, /^\S+@\S+$/);
+  assert.ok(await page.eval(`document.querySelector('#contribute [href^=mailto]').href.startsWith('mailto:${address}?')`));
+  await page.click('#contribute [data-close]');
+  assert.equal(await page.eval(`document.querySelector('#contribute').open`), false);
+  assert.equal(await page.eval('location.hash'), '#A');
+  // Spam robots read the files: the address is whole in none
+  for (const name of ['index.html', 'contribute.js']) assert.ok(!readFileSync(join(ROOT, name), 'utf8').includes(address), name);
+});
+
+test('one title and one description, for search engines and social networks', async () => {
+  await open();
+  const { titles, texts } = await page.eval(`(() => {
+    const meta = n => document.querySelector('meta[name="' + n + '"], meta[property="' + n + '"]').content;
+    const graph = JSON.parse(document.querySelector('script[type="application/ld+json"]').text)['@graph'];
+    const web = graph.find(g => g['@type'] === 'WebSite'), here = graph.find(g => g['@type'] === 'CollectionPage');
+    return { titles: [document.title, meta('og:title'), meta('twitter:title'), here.name],
+      texts: [meta('description'), meta('og:description'), meta('twitter:description'), web.description, here.description] };
+  })()`);
+  assert.deepEqual([new Set(titles).size, new Set(texts).size], [1, 1]);
+  assert.ok(titles[0].length <= 60 && texts[0].length <= 160, `${titles[0].length} ${texts[0].length}`);
 });
 
 test('the cookie banner asks, and its settings open without leaving the list', async () => {
