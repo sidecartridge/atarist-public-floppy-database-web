@@ -40,6 +40,9 @@ repo root is uploaded as-is). The site is served over HTTPS on the custom domain
 (`ataristpublicfloppydb.sidecartridge.com`). In the repository settings, Pages → Build and
 deployment → Source is **GitHub Actions**.
 
+`version.txt` has the version of the site and `CHANGELOG.md` what each one brought. The commit of
+each version on `main` has its tag, `vX.Y.Z`.
+
 ## SEO
 
 `index.html` carries a keyword-aware `<title>` and meta description, a canonical link, Open
